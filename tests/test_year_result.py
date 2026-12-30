@@ -40,6 +40,13 @@ def test_summary_matches_the_daily_income(published):
         assert row["share_of_perfect"] == pytest.approx(published[plan].sum() / published.perfect.sum(), abs=1e-4)
 
 
+@pytest.mark.parametrize("page", ["README.md", "docs/details.md"])
+def test_pages_show_the_published_income(page):
+    text = (REPO_ROOT / page).read_text(encoding="utf-8")
+    plans = json.loads((OUTPUTS / "year_2026.json").read_text())["cases"]["asset_2h"]["plans"]
+    assert [plan for plan, row in plans.items() if f"{row['eur_per_mw_year']:,}" not in text] == []
+
+
 @pytest.mark.parametrize("column", ["fc_gen__photovoltaics_and_wind", "fc_cons__residual_load"])
 def test_forecasts_from_the_evening_are_not_known_at_noon(column):
     noon = pd.Timestamp("2026-06-09 12:00", tz="Europe/Berlin")
