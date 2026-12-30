@@ -55,4 +55,4 @@ cd react-demo && npm install && npm run dev        # second terminal, app on htt
 
 ## License
 
-MIT. Data: CC-BY 4.0 (SMARD / Bundesnetzagentur, Energy-Charts / Fraunhofer ISE, ENTSO-E, Open-Meteo).
+Code: [MIT](LICENSE). Data: CC-BY 4.0 (SMARD / Bundesnetzagentur, Energy-Charts / Fraunhofer ISE, ENTSO-E, Open-Meteo).
