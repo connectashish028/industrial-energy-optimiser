@@ -15,6 +15,10 @@ Plans when a battery or a large factory should buy and sell power on the German 
 
 The full table, the skipped days and the other assumptions are in the [details](docs/details.md).
 
+## Result: an industrial site in 2026
+
+A site with 8 MW of constant load, a 6 MW process for 8 hours a day, solar and the same battery saves **9.4 %** of its energy cost against a fixed day shift. Without the battery it saves 3.7 %. The plan uses the price forecast, includes battery wear and never needs a larger grid connection. See the [details](docs/details.md#the-industrial-site-in-2026).
+
 ## What is inside
 
 | Part | What it does |
@@ -49,4 +53,4 @@ cd react-demo && npm install && npm run dev        # second terminal, app on htt
 
 ## License
 
-MIT. Data: CC-BY 4.0 (SMARD / Bundesnetzagentur, Energy-Charts / Fraunhofer ISE, ENTSO-E).
+MIT. Data: CC-BY 4.0 (SMARD / Bundesnetzagentur, Energy-Charts / Fraunhofer ISE, ENTSO-E, Open-Meteo).

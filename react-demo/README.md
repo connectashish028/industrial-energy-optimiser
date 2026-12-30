@@ -15,8 +15,9 @@ npm run dev        # → http://localhost:5173  (launch.json "react-demo" uses 5
 
 1. **🏭 Flexibility** — a flexible >10 MW industrial consumer scheduled into the cheapest/sunniest
    hours by a **MILP** (HiGHS). Optimal-day chart: green bands = process ON, grey area = optimised
-   grid draw, dashed = naïve fixed shift, lilac = spot price. Honest decomposition: the *scheduling*
-   itself is a steady ~5% (€438k/yr); the battery adds the rest to reach 9.8% (€862k/yr).
+   grid draw, dashed = naïve fixed shift, lilac = spot price. For 361 days
+   of 2026, planned on the forecast and after battery wear, the schedule alone saves 3.7 % (€381k/yr).
+   With the battery it saves 9.4 % (€964k/yr).
 2. **💶 Procurement** — spot vs fixed vs hedged. Drag the **hedge ratio** and the cost / risk /
    frontier recompute *live* (procurement is pure arithmetic → runs client-side). Risk = weekly
    unit-price volatility, so fully-fixed = zero risk. Hedge 80% → +4.8% cost, −80% volatility.

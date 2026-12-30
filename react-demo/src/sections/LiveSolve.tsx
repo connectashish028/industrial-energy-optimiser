@@ -53,7 +53,7 @@ const inWindow = (date: string, w: WinId) =>
 export default function LiveSolve() {
   const [p, setP] = useState<Params>({
     date: '2026-01-08', baseline_mw: 8, proc_mw: 6, proc_hours: 8, batt_mwh: 20,
-    grid_limit_mw: 25, mode: 'perfect',
+    grid_limit_mw: 14, mode: 'perfect',
   })
   const [day, setDay] = useState<DayResult | null>(null)
   const [win, setWin] = useState<WindowResult | null>(null)
@@ -154,7 +154,7 @@ export default function LiveSolve() {
               <div className="k">Saved ({modeLabel})</div>
               <div className="v">{eur(day.savings_eur!)} <span className="pct">({day.savings_pct}%)</span></div>
             </div>
-            <div className="stat"><div className="k">Optimised bill</div><div className="v">{eur(day.opt_eur!)}</div></div>
+            <div className="stat"><div className="k">Optimised cost, with wear</div><div className="v">{eur(day.opt_eur!)}</div></div>
             <div className="stat"><div className="k">Naïve bill</div><div className="v">{eur(day.naive_eur!)}</div></div>
             <div className="stat"><div className="k">Value capture (VCR)</div>
               <div className="v">{day.vcr != null ? `${day.vcr}%` : '—'}</div></div>

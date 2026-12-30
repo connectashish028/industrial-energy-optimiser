@@ -12,14 +12,14 @@ schedule chart for the highest-saving day.
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from datetime import date
 
 import pandas as pd
 
-from bessopt.config import REPO_ROOT, load_data_config
+from bessopt.config import REPO_ROOT, load_assets, load_data_config
 from bessopt.data.loader import load_de_lu_15min
 from bessopt.flex import ConsumerSpec, run_flex
-from bessopt.optimiser.spec import BatterySpec
 from bessopt.reporting.charts import plot_flex_schedule
 
 
@@ -42,10 +42,12 @@ def main() -> int:
     args = ap.parse_args()
 
     df = load_de_lu_15min(args.parquet)
-    battery = BatterySpec(power_mw=args.batt_mw, energy_mwh=args.batt_mwh) if args.batt_mw > 0 else None
+    battery = None
+    if args.batt_mw > 0:
+        battery = replace(load_assets()["asset_2h"], power_mw=args.batt_mw, energy_mwh=args.batt_mwh)
     spec = ConsumerSpec(baseline_load_mw=args.baseline_mw, proc_power_mw=args.proc_mw,
                         proc_hours_per_day=args.proc_hours, pv_capacity_mwp=args.pv_mwp,
-                        battery=battery)
+                        grid_limit_mw=args.baseline_mw + args.proc_mw, battery=battery)
     run = run_flex(df, spec, args.start, args.end, price_col=data_cfg["price_col"])
 
     site = (f"{spec.peak_load_mw:.0f} MW peak ({spec.baseline_load_mw:.0f} base + "

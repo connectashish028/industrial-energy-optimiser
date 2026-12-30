@@ -13,6 +13,7 @@ is itself a nice demonstration that the constraints bite.
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 from datetime import date, timedelta
 
 import numpy as np
@@ -20,11 +21,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from bessopt.config import load_data_config
+from bessopt.config import load_assets, load_data_config
 from bessopt.data.loader import issue_time_for, load_de_lu_15min, target_index_for
 from bessopt.flex import ConsumerSpec, naive_cost, optimise_day
-from bessopt.forecast.predict import xgboost_price_predict_full
 from bessopt.flex.pv import pv_available
+from bessopt.forecast.predict import xgboost_price_predict_full
 from bessopt.optimiser.spec import BatterySpec
 
 _cfg = load_data_config()
@@ -43,10 +44,16 @@ class SolveReq(BaseModel):
     proc_mw: float = 6.0
     proc_hours: float = 8.0
     batt_mwh: float = 20.0
-    grid_limit_mw: float = 25.0
+    grid_limit_mw: float = 14.0
     pv_mwp: float = 10.0
     batt_mw: float = 10.0
     mode: str = "perfect"  # "perfect" = actual prices; "forecast" = D-1 P50 settled at actual
+
+
+def _battery(req: SolveReq | WindowReq) -> BatterySpec | None:
+    if req.batt_mw <= 0:
+        return None
+    return replace(load_assets()["asset_2h"], power_mw=req.batt_mw, energy_mwh=req.batt_mwh)
 
 
 @app.get("/health")
@@ -69,7 +76,7 @@ def solve(req: SolveReq) -> dict:
 
     proc_hours = float(np.clip(req.proc_hours, 0.0, 24.0))
     pv = pv_available(_DF, idx, req.pv_mwp)
-    batt = BatterySpec(power_mw=req.batt_mw, energy_mwh=req.batt_mwh) if req.batt_mw > 0 else None
+    batt = _battery(req)
     spec = ConsumerSpec(
         baseline_load_mw=req.baseline_mw, proc_power_mw=req.proc_mw,
         proc_hours_per_day=proc_hours, pv_capacity_mwp=req.pv_mwp,
@@ -106,7 +113,7 @@ def solve(req: SolveReq) -> dict:
         fc_p50 = (xgboost_price_predict_full(_DF, issue_time_for(d))
                   .reindex(idx)["p50"].to_numpy(dtype=float))
         res_fc = optimise_day(fc_p50, pv, spec)
-        fc_cost = float(np.sum(res_fc.grid_mw * spot * dt))  # re-price the schedule at actual
+        fc_cost = res_fc.cost_at(spot, dt)
         forecast_savings = nc - fc_cost
         if perfect_savings > 1e-6:
             vcr = round(forecast_savings / perfect_savings * 100, 1)
@@ -154,7 +161,7 @@ class WindowReq(BaseModel):
     proc_mw: float = 6.0
     proc_hours: float = 8.0
     batt_mwh: float = 20.0
-    grid_limit_mw: float = 25.0
+    grid_limit_mw: float = 14.0
     pv_mwp: float = 10.0
     batt_mw: float = 10.0
 
@@ -165,7 +172,7 @@ def window(req: WindowReq) -> dict:
     returning the per-day savings series + annualised aggregates + the battery-free
     flexibility-only decomposition."""
     proc_hours = float(np.clip(req.proc_hours, 0.0, 24.0))
-    batt = BatterySpec(power_mw=req.batt_mw, energy_mwh=req.batt_mwh) if req.batt_mw > 0 else None
+    batt = _battery(req)
     base_kw = dict(baseline_load_mw=req.baseline_mw, proc_power_mw=req.proc_mw,
                    proc_hours_per_day=proc_hours, pv_capacity_mwp=req.pv_mwp,
                    grid_limit_mw=req.grid_limit_mw)
@@ -185,6 +192,7 @@ def window(req: WindowReq) -> dict:
         pv = pv_available(_DF, idx, req.pv_mwp)
         try:
             res = optimise_day(spot, pv, spec, soc_init=soc)
+            res_nb = optimise_day(spot, pv, spec_nb)
         except Exception:  # noqa: BLE001
             continue
         if not np.isfinite(res.cost_eur):
@@ -192,7 +200,6 @@ def window(req: WindowReq) -> dict:
         nc, ngrid = naive_cost(spot, pv, spec)
         soc = res.soc_end_mwh
         naive_mwh = float(np.sum(ngrid * dt))
-        res_nb = optimise_day(spot, pv, spec_nb)
         nc_nb, _ = naive_cost(spot, pv, spec_nb)
         daily.append({"date": d.isoformat(), "savings": round(nc - res.cost_eur, 2),
                       "naive": round(nc, 2), "naive_mwh": round(naive_mwh, 3),
