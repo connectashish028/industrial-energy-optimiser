@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from bessopt.flex import ConsumerSpec, optimise_day, run_flex
+from bessopt.flex import ConsumerSpec, naive_cost, optimise_day, run_flex
 from bessopt.flex.pv import pv_available
 
 SPEC = ConsumerSpec()
@@ -44,6 +44,21 @@ def test_energy_balance_holds():
     b = SPEC.battery
     assert (res.soc_mwh >= b.soc_min_mwh - 1e-6).all()
     assert (res.soc_mwh <= b.soc_max_mwh + 1e-6).all()
+
+
+def test_cost_is_the_energy_bill_plus_wear():
+    res = optimise_day(SPOT, PV, SPEC)
+    moved_mwh = (res.charge_mw + res.discharge_mw).sum() * 0.25
+    assert moved_mwh > 1
+    actual = SPOT + 10.0
+    assert res.cost_at(actual, 0.25) == pytest.approx((res.grid_mw * actual).sum() * 0.25 + 6.0 * moved_mwh)
+    assert res.cost_eur == pytest.approx(res.cost_at(SPOT, 0.25))
+
+
+def test_plan_does_not_need_a_larger_grid_connection():
+    res = optimise_day(SPOT, PV, SPEC)
+    _, shift = naive_cost(SPOT, PV, SPEC)
+    assert res.grid_mw.max() <= shift.max() + 1e-6
 
 
 def test_process_shifts_to_cheap_hours():

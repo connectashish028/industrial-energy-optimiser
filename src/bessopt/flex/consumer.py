@@ -18,11 +18,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from ..config import load_assets
 from ..optimiser.spec import BatterySpec
 
 
 def _default_battery() -> BatterySpec:
-    return BatterySpec(power_mw=10.0, energy_mwh=20.0)
+    return load_assets()["asset_2h"]
 
 
 @dataclass(frozen=True)
@@ -31,7 +32,8 @@ class ConsumerSpec:
     proc_power_mw: float = 6.0             # flexible process rated power (on/off)
     proc_hours_per_day: float = 8.0        # required run-hours per day
     pv_capacity_mwp: float = 10.0          # on-site PV
-    grid_limit_mw: float = 25.0            # grid-connection import limit
+    # The peak of the fixed day shift, so the plan never needs a larger grid connection.
+    grid_limit_mw: float = 14.0
     battery: BatterySpec | None = field(default_factory=_default_battery)
     naive_proc_start_hour: float = 8.0     # baseline: fixed day-shift start (Berlin)
     slot_hours: float = 0.25

@@ -41,9 +41,14 @@ class FlexResult:
     soc_mwh: np.ndarray
     baseline_mw: np.ndarray
     spot: np.ndarray
-    cost_eur: float
+    wear_eur: float
+    cost_eur: float       # energy bill at the planning prices plus battery wear
     soc_end_mwh: float
     status: str
+
+    def cost_at(self, prices: np.ndarray, slot_hours: float) -> float:
+        """Energy bill at `prices` plus battery wear, for a plan made with other prices."""
+        return float(np.sum(self.grid_mw * prices * slot_hours)) + self.wear_eur
 
 
 def optimise_day(
@@ -114,10 +119,12 @@ def optimise_day(
         soc_full = np.zeros(H + 1)
         soc_last = 0.0
 
+    wear = float(np.sum(ch + dis) * dt) * batt.deg_cost_eur_per_mwh if batt is not None else 0.0
+
     return FlexResult(
         grid_mw=grid_mw, proc_on=on_mw, pv_used_mw=pv_used_mw, pv_avail_mw=pv_avail,
         charge_mw=ch, discharge_mw=dis, soc_mwh=soc_full, baseline_mw=base, spot=spot,
-        cost_eur=float(np.sum(grid_mw * spot * dt)), soc_end_mwh=float(soc_last),
+        wear_eur=wear, cost_eur=float(np.sum(grid_mw * spot * dt)) + wear, soc_end_mwh=float(soc_last),
         status=str(getattr(m, "termination_condition", "unknown")),
     )
 

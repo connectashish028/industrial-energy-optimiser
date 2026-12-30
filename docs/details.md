@@ -26,6 +26,24 @@ uv run python scripts/run_year.py    # recomputes all numbers from data/year_202
 
 A test in CI recomputes January and compares it with the published numbers. [`scripts/refit_forecasts.py`](../scripts/refit_forecasts.py) makes the forecasts.
 
+## The industrial site in 2026
+
+The site is an example, not a real customer. It has a constant load of 8 MW, a process of 6 MW that must run 8 hours a day, 10 MWp of solar and a 10 MW / 20 MWh battery. Each day the plan uses the price forecast. The site then pays the real day-ahead price. The reference is the same site with the process from 08:00 to 16:00 and an idle battery. It pays 10,270,254 EUR per year.
+
+| Plan | Saving, EUR per year | Saving | Highest grid power |
+|---|---|---|---|
+| Process and battery | 963,976 | 9.4 % | 14 MW |
+| Process only | 381,316 | 3.7 % | 14 MW |
+
+- **The grid limit is the peak of the reference, 14 MW.** So the plan does not raise a grid fee that depends on the highest power.
+- **Wear counts**, at 6 EUR per MWh charged or discharged, as for the battery alone.
+- **Limits:** the process can stop and start at any quarter hour at no cost. The solar output comes from one average weather value for Germany, and the plan and the bill use the same value. 340 quarter hours lack this value and count as no sun. Grid fees and taxes are not included.
+- The result covers 361 of 364 days. 8 and 9 August lack prices, and 25 October lacks a full forecast.
+
+```bash
+uv run python scripts/export_flex_react.py    # recomputes the numbers, about 2 minutes
+```
+
 ## Assumptions
 
 The models make these simplifications:

@@ -12,11 +12,13 @@ aside on the supply side:
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pandas as pd
 import streamlit as st
 import styles  # local: dashboards/styles.py (xAI-inspired dark theme)
 
-from bessopt.config import REPO_ROOT, load_data_config
+from bessopt.config import REPO_ROOT, load_assets, load_data_config
 from bessopt.data.loader import load_de_lu_15min
 from bessopt.flex import ConsumerSpec, run_flex
 from bessopt.optimiser.spec import BatterySpec
@@ -53,9 +55,12 @@ def run_sim(power, duration_h, eta, soc_min, soc_max, deg, window_days, with_vs,
 @st.cache_data(show_spinner=False)
 def run_flex_sim(baseline, proc_mw, proc_hours, pv_mwp, batt_mw, batt_mwh, window_days):
     df, price_col = load_market_data()
-    battery = BatterySpec(power_mw=batt_mw, energy_mwh=batt_mwh) if batt_mw > 0 else None
+    battery = None
+    if batt_mw > 0:
+        battery = replace(load_assets()["asset_2h"], power_mw=batt_mw, energy_mwh=batt_mwh)
     spec = ConsumerSpec(baseline_load_mw=baseline, proc_power_mw=proc_mw,
-                        proc_hours_per_day=proc_hours, pv_capacity_mwp=pv_mwp, battery=battery)
+                        proc_hours_per_day=proc_hours, pv_capacity_mwp=pv_mwp,
+                        grid_limit_mw=baseline + proc_mw, battery=battery)
     start, end = default_window(df, window_days, price_col)
     return spec, run_flex(df, spec, start, end, price_col=price_col)
 
@@ -110,7 +115,7 @@ with tab_flex:
                    f"({frun.best_day} window).")
         fc = st.columns(3)
         fc[0].metric("Procurement — naive shift", f"€{frun.naive_eur_per_year:,.0f}/yr")
-        fc[1].metric("Procurement — optimised", f"€{frun.optimised_eur_per_year:,.0f}/yr")
+        fc[1].metric("Optimised, with battery wear", f"€{frun.optimised_eur_per_year:,.0f}/yr")
         fc[2].metric("Annual savings", f"€{frun.savings_eur_per_year:,.0f}/yr",
                      delta=f"{frun.savings_pct:.1f}% of the bill")
         r = frun.best_day_result

@@ -33,6 +33,7 @@ from bessopt.config import REPO_ROOT
 from bessopt.data.loader import issue_time_for, load_de_lu_15min, target_index_for
 
 PRICE = "price__germany_luxembourg"
+IRRADIANCE = "weather__shortwave_radiation"  # for the solar output of the industrial site
 QUANTILES = {"p10": 0.10, "p50": 0.50, "p90": 0.90}
 FIRST_DAY, LAST_DAY = date(2022, 1, 15), date(2026, 12, 30)
 MONTHS = pd.date_range("2026-01-01", "2026-12-01", freq="MS")
@@ -104,7 +105,7 @@ def main() -> int:
     # The baselines need the prices of the week before the first day.
     start = target_index_for(date(2025, 12, 25))[0]
     end = target_index_for(LAST_DAY)[-1]
-    out = _data(repo)[[PRICE]].loc[start:end].join(forecasts).astype("float32").round(2)
+    out = _data(repo)[[PRICE, IRRADIANCE]].loc[start:end].join(forecasts).astype("float32").round(2)
     out.attrs["forecast_repo_commit"] = subprocess.check_output(
         ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     out.to_parquet(OUT)
