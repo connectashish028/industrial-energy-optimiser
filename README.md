@@ -2,6 +2,8 @@
 
 Plans when a battery or a large factory should buy and sell power on the German day-ahead market. It forecasts tomorrow's prices, finds the best schedule with a mixed-integer model, and checks the result against real prices.
 
+**[Open the demo](https://connectashish028.github.io/industrial-energy-optimiser/)**: the 2026 results in the browser, no installation.
+
 ## Result: a battery in 2026
 
 ![Battery income in 2026 in EUR per MW per year: 86,507 with perfect prices, 71,493 with the price forecast, 69,514 with the prices of a week before, 69,191 with the prices of the day before](docs/year_2026.png)
@@ -43,7 +45,7 @@ uv run python scripts/run_year.py                  # recomputes the 2026 result,
 uv run python scripts/plot_year.py                 # draws the chart
 ```
 
-For the demo app, first get the market data (public sources, no token):
+To solve your own settings in the demo app, first get the market data (public sources, no token):
 
 ```bash
 uv run python -m bessopt.data.refresh --rebuild
