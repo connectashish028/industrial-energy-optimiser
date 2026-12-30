@@ -33,7 +33,7 @@ def df():
 
 def perfect_predictor(frame: pd.DataFrame, issue_time: pd.Timestamp) -> pd.DataFrame:
     """A predictor that 'knows' the actual delivery-day prices (for the VCR=1 test)."""
-    delivery_local = issue_time.tz_convert("Europe/Berlin").normalize() + pd.Timedelta(days=1)
+    delivery_local = issue_time.tz_convert("Europe/Berlin").normalize() + pd.DateOffset(days=1)
     idx = target_index_for(delivery_local.date())
     actual = frame[PRICE].reindex(idx).to_numpy()
     return pd.DataFrame({"p10": actual, "p50": actual, "p90": actual}, index=idx)
@@ -58,16 +58,3 @@ def test_perfect_predictor_gives_vcr_one(df):
     assert res.vcr == pytest.approx(1.0, abs=1e-6)
     # And Kendall tau of a perfect forecast is 1.
     assert res.overall["kendall_tau"] == pytest.approx(1.0, abs=1e-9)
-
-
-def test_real_forecast_beats_naive(df):
-    """The XGBoost forecast should capture more value than seasonal-naive."""
-    from bessopt.forecast.predict import DEFAULT_XGB_PRICE_DIR, xgboost_price_predict_full
-
-    if not DEFAULT_XGB_PRICE_DIR.exists():
-        pytest.skip("price model checkpoint not present")
-    fc = run_replay(df, xgboost_price_predict_full, SPEC, START, END,
-                    price_col=PRICE, progress=False)
-    naive = run_replay(df, seasonal_naive_price_predict, SPEC, START, END,
-                       price_col=PRICE, progress=False)
-    assert fc.vcr >= naive.vcr

@@ -25,7 +25,7 @@ class BatterySpec:
     eta_rt: float = 0.90             # round-trip efficiency; split eta_c = eta_d = sqrt(eta_rt)
     soc_min_frac: float = 0.10
     soc_max_frac: float = 0.90
-    deg_cost_eur_per_mwh: float = 0.0   # Phase 6 hook: linear throughput cost (2-4 for LFP)
+    deg_cost_eur_per_mwh: float = 0.0   # wear cost per MWh charged or discharged, see configs/assets.yaml
     cycle_cap_per_day: float | None = None   # Phase 6 hook: e.g. 2.0 caps ~730 cycles/yr
     slot_hours: float = 0.25            # 15-minute market time unit
 
@@ -67,7 +67,7 @@ class DispatchResult:
     index: object | None = None  # optional pd.DatetimeIndex of the H target slots
 
     def cycles(self, spec: BatterySpec) -> float:
-        """Full-equivalent cycles = total throughput / (2 * usable energy span)."""
+        """Full-equivalent cycles = total throughput / (2 * rated energy)."""
         return self.throughput_mwh / (2.0 * spec.energy_mwh)
 
 

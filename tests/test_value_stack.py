@@ -66,3 +66,8 @@ def test_soc_respects_dynamic_buffer():
     ceil = ASSET_2H.soc_max_mwh - 1.0 * res.r_afrr_neg_mw - 0.25 * res.r_fcr_mw
     assert (res.soc_mwh[1:] >= floor - 1e-6).all()
     assert (res.soc_mwh[1:] <= ceil + 1e-6).all()
+
+
+def test_no_simultaneous_flow_at_negative_prices():
+    res = cooptimise_day(_flat(-50.0), _flat(0.0), _flat(0.0), _flat(0.0), ASSET_2H)
+    assert np.minimum(res.charge_mw, res.discharge_mw).max() < 1e-4

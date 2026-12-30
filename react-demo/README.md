@@ -22,7 +22,7 @@ npm run dev        # → http://localhost:5173  (launch.json "react-demo" uses 5
    unit-price volatility, so fully-fixed = zero risk. Hedge 80% → +4.8% cost, −80% volatility.
 3. **📈 Forecasting** — the XGBoost quantile price model, judged the way dispatch cares: not MAE but
    **VCR (Value Capture Ratio)** — the share of perfect-foresight money the forecast actually keeps
-   (84.7% for 1h, 91% for 2h). Forecast-vs-actual line chart shows it ranks the day's *shape* right.
+   (78% for 1h, 83% for 2h, on 358 days of 2026). Forecast-vs-actual line chart shows it ranks the day's *shape* right.
 
 All numbers are exported from the Python project to `src/data/{flex,forecast,procurement}.json`.
 Charts use Recharts except the procurement frontier (hand-rolled SVG — the maths is light enough).

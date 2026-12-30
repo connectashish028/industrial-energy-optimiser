@@ -94,10 +94,11 @@ def run_mpc(
 ) -> MpcResult:
     slot_h = spec.slot_hours
     horizon_slots = int(round(horizon_h / slot_h))
-    step_slots = int(round(step_h / slot_h))
+    # Whole days are calendar days, so each step still starts at local midnight after a clock change.
+    step = pd.DateOffset(days=step_h // 24, hours=step_h % 24)
 
     t0 = pd.Timestamp(start, tz=BERLIN).tz_convert("UTC")
-    stop = pd.Timestamp(end, tz=BERLIN).tz_convert("UTC") + pd.Timedelta(days=1)
+    stop = (pd.Timestamp(end, tz=BERLIN) + pd.DateOffset(days=1)).tz_convert("UTC")
 
     soc_state = spec.soc_min_mwh
     rows: list[pd.DataFrame] = []
@@ -116,7 +117,8 @@ def run_mpc(
             break
 
         plan = solve_dispatch(prices_fc[:avail], spec, soc_initial_mwh=soc_state)
-        k = min(step_slots, avail)
+        t_next = (t0.tz_convert(BERLIN) + step).tz_convert("UTC")
+        k = min(int((t_next - t0) / pd.Timedelta(hours=slot_h)), avail)
         ch, dis = plan.charge_mw[:k], plan.discharge_mw[:k]
 
         rows.append(pd.DataFrame({
@@ -127,7 +129,7 @@ def run_mpc(
             "price_actual": actual[:k],
         }))
         soc_state = plan.soc_mwh[k]
-        t0 = t0 + pd.Timedelta(hours=step_h)
+        t0 = t_next
 
     if not rows:
         raise RuntimeError("No MPC steps produced — check date range / coverage.")

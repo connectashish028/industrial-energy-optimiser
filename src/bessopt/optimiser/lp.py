@@ -7,9 +7,10 @@
   - and, via the `reserve_commit` / `scenarios` hooks, Phases 5 & 6 with no
     change to the variable topology.
 
-Formulation (continuous LP; the charge/discharge mutual-exclusivity binary is
-deliberately relaxed — with eta_rt < 1 the optimum never charges and discharges
-simultaneously at positive prices, and the LP solves 10-100x faster):
+Formulation. A binary keeps charge and discharge apart in the slots with a price
+of zero or below. There, the losses of charging and discharging at once would earn
+money (or cost nothing). At positive prices, losses always cost money, so those
+slots need no binary, and a day without such prices stays a plain LP:
 
     maximise  Σ_t (discharge[t] - charge[t]) · price[t] · Δt
               - deg_cost · Σ_t (charge[t] + discharge[t]) · Δt
@@ -17,6 +18,7 @@ simultaneously at positive prices, and the LP solves 10-100x faster):
     s.t.  soc[t] = soc[t-1] + η_c·charge[t]·Δt - discharge[t]·Δt/η_d   (t ≥ 1)
           soc[0] = soc_initial + η_c·charge[0]·Δt - discharge[0]·Δt/η_d
           soc_min ≤ soc[t] ≤ soc_max,   0 ≤ charge[t], discharge[t] ≤ P_max
+          charge[t] ≤ P_max·b[t], discharge[t] ≤ P_max·(1-b[t]), b binary   (price[t] ≤ 0)
           soc[H-1] = soc_terminal              (optional, for MPC coupling)
           Σ_t discharge[t]·Δt ≤ cycle_cap · energy   (optional, Phase 6)
 
@@ -33,6 +35,21 @@ import pandas as pd
 import xarray as xr
 
 from .spec import BatterySpec, DispatchResult
+
+# Prove the optimum: HiGHS stops at a relative gap of 1e-4 by default.
+HIGHS_OPTIONS = {"mip_rel_gap": 0.0}
+
+
+def forbid_simultaneous_flow(m: linopy.Model, charge, discharge, power_mw: float,
+                             slots: np.ndarray) -> None:
+    """Add a binary per slot in the boolean mask `slots`: charge or discharge, not both."""
+    if not slots.any():
+        return
+    t = charge.indexes["t"]
+    mask = xr.DataArray(slots, coords={"t": t}, dims=["t"])
+    charging = m.add_variables(coords=[t], name="charging", binary=True, mask=mask)
+    m.add_constraints(charge - power_mw * charging <= 0.0, mask=mask, name="charge_only")
+    m.add_constraints(discharge + power_mw * charging <= power_mw, mask=mask, name="discharge_only")
 
 
 def solve_dispatch(
@@ -88,6 +105,8 @@ def solve_dispatch(
     discharge = m.add_variables(lower=0.0, upper=_da(discharge_ub), coords=[t], name="discharge")
     soc = m.add_variables(lower=_da(soc_lb), upper=_da(soc_ub), coords=[t], name="soc")
 
+    forbid_simultaneous_flow(m, charge, discharge, P, prices <= 0.0)
+
     # Per-slot energy flow into SoC (MWh): η_c·charge·Δt − discharge·Δt/η_d
     flow = (eta_c * dt) * charge - (dt / eta_d) * discharge
 
@@ -113,7 +132,7 @@ def solve_dispatch(
     degradation = (spec.deg_cost_eur_per_mwh * dt) * (charge + discharge).sum()
     m.add_objective(-revenue + degradation, sense="min")
 
-    solve_kwargs = {}
+    solve_kwargs = dict(HIGHS_OPTIONS) if solver == "highs" else {}
     if solver == "highs" and not verbose:
         solve_kwargs["output_flag"] = False  # silence the per-solve HiGHS banner
     m.solve(solver_name=solver, **solve_kwargs)
@@ -163,4 +182,4 @@ def settle(charge_mw: np.ndarray, discharge_mw: np.ndarray, actual_prices: np.nd
     return gross - deg
 
 
-__all__ = ["solve_dispatch", "settle"]
+__all__ = ["HIGHS_OPTIONS", "forbid_simultaneous_flow", "settle", "solve_dispatch"]

@@ -1,6 +1,6 @@
 """Value-stack co-optimisation — day-ahead arbitrage + FCR + aFRR capacity.
 
-A single deterministic LP per delivery day that co-optimises, under perfect
+A single deterministic program per delivery day that co-optimises, under perfect
 foresight of both day-ahead and reserve prices:
 
   - arbitrage charge/discharge against the day-ahead price, and
@@ -33,6 +33,7 @@ import xarray as xr
 from ..data.loader import target_index_for
 from ..data.sources.regelleistung import reserve_prices_for_index
 from ..optimiser.annualise import eur_per_mw_year
+from ..optimiser.lp import HIGHS_OPTIONS, forbid_simultaneous_flow
 from ..optimiser.spec import BatterySpec
 from .products import AFRR_BUFFER_H, FCR_BUFFER_H
 
@@ -92,6 +93,8 @@ def cooptimise_day(
     r_pos = m.add_variables(lower=0.0, upper=P, coords=[t], name="r_afrr_pos")
     r_neg = m.add_variables(lower=0.0, upper=P, coords=[t], name="r_afrr_neg")
 
+    forbid_simultaneous_flow(m, charge, discharge, P, da <= 0.0)
+
     # SoC dynamics.
     flow = (eta_c * dt) * charge - (dt / eta_d) * discharge
     interior = xr.DataArray(np.arange(H) >= 1, coords={"t": t}, dims=["t"])
@@ -120,8 +123,7 @@ def cooptimise_day(
     deg = (spec.deg_cost_eur_per_mwh * dt) * (charge + discharge).sum()
     m.add_objective(-(rev_da + rev_res) + deg, sense="min")
 
-    solve_kwargs = {"output_flag": False} if not verbose else {}
-    m.solve(solver_name="highs", **solve_kwargs)
+    m.solve(solver_name="highs", output_flag=verbose, **HIGHS_OPTIONS)
     if charge.solution is None or np.isnan(np.asarray(charge.solution.values)).any():
         raise RuntimeError("value-stack LP found no optimal solution.")
 

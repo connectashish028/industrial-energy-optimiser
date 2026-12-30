@@ -19,7 +19,7 @@ export default function Forecasting() {
       <h2>Does the forecast capture the value, not just the price?</h2>
       <p>
         The forecaster is an <span className="accent">XGBoost quantile model</span> on real DE features,
-        gated point-in-time (issue = D-1 12:00 Berlin — no leakage). But the business question isn't
+        refitted each month and fed only with data from before the auction (D-1 12:00 Berlin). But the business question isn't
         MAE. It's: when we dispatch on the <i>forecast</i>, how much of the perfect-foresight money do
         we actually keep? That's the <span className="accent">Value Capture Ratio</span>.
       </p>
@@ -29,7 +29,7 @@ export default function Forecasting() {
           <div className="card hl" key={a.name}>
             <div className="k">{a.name} battery — VCR</div>
             <div className="v">{a.vcr}%</div>
-            <div className="d">{eur(a.forecast)} of {eur(a.oracle)} oracle €/MW/yr</div>
+            <div className="d">{eur(a.forecast)} of {eur(a.oracle)} oracle €/MW/yr · simple rule {a.simple_rule}%</div>
           </div>
         ))}
         <div className="card">
@@ -40,7 +40,8 @@ export default function Forecasting() {
       </div>
 
       <p className="caption">
-        Why 2h captures more (91% vs 85%): a longer battery is forgiving of timing errors — it can wait
+        Backtest on {fc.days} days of 2026, day-ahead market only, after battery wear. The simple rule
+        plans with the prices of a week before. The 2h battery keeps more than the 1h battery: it can wait
         out a mis-ranked hour. VCR is a <span className="accent">ranking</span> metric (Kendall τ),
         not an accuracy one. A forecast can have a worse MAE yet a better VCR if it gets the cheap/expensive
         <i> order</i> right.
@@ -68,7 +69,7 @@ export default function Forecasting() {
       </div>
       <p className="caption">
         <span className="accent">Lilac band</span> = forecast P10–P90 uncertainty; dark line = realised
-        actual, hourly across February. Actual stays mostly inside the band — calibrated uncertainty.
+        actual. The band should hold 80% of the prices. In this month it held {fc.period.inside_band_pct}%.
       </p>
     </div>
   )

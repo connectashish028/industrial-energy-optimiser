@@ -1,4 +1,4 @@
-"""bessopt — production-grade German BESS optimiser for the DE-LU power market.
+"""bessopt — German BESS optimiser for the DE-LU power market.
 
 Layers (built bottom-up, sequenced for "always something demonstrable"):
   data/      L0 ingestion + canonical 15-min parquet (vendored, no API token)
