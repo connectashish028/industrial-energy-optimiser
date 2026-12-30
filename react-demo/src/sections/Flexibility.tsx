@@ -1,24 +1,31 @@
+import flex from '../data/flex.json'
 import LiveSolve from './LiveSolve'
+import StoredResult from './StoredResult'
 import InfoTip from '../components/InfoTip'
+
+const { site } = flex
 
 export default function Flexibility() {
   return (
     <div>
-      <h2>Cost-optimal scheduling for a &gt;10 MW industrial consumer</h2>
+      <h2>How much can a flexible industrial site save?</h2>
       <p>
-        Minimise the energy bill by shifting a flexible process into the cheapest / sunniest hours,
-        with on-site PV and a battery. A <span className="accent">MILP</span> (on/off integer
-        decisions) solved by HiGHS, on real EPEX prices. Set the site and solve — one day and the full
-        window recompute for your settings.
+        An example site with {site.baseline_mw} MW of constant load, a {site.process_mw} MW process that must run
+        {' '}{site.process_hours} hours a day, {site.pv_mwp} MWp of solar and
+        a {site.battery_mw} MW / {site.battery_mwh} MWh battery. A <span className="accent">mixed-integer model</span> picks the cheapest hours.
         <InfoTip>
-          <b>Assumptions.</b> Representative &gt;10 MW site — not a real customer's meter. Driven by
-          <b> real</b> DE day-ahead prices and real irradiance. The one-day view can optimise on
-          <b> actual</b> prices (perfect-foresight upper bound) or the <b>forecast</b> (→ VCR); the
-          window is perfect-foresight. Day-ahead spot only — no grid fees or levies. The window is
-          Jan–Feb (annualised); flexibility-only is the battery-free floor.
+          <b>Assumptions.</b> The site is an example, not a real customer. The process can stop and start at any
+          quarter hour at no cost. Solar uses one average weather value for Germany. Grid fees and taxes are
+          not included. Battery wear costs {site.wear_eur_per_mwh} EUR per MWh charged or discharged.
         </InfoTip>
       </p>
-      <LiveSolve />
+      <StoredResult />
+      {import.meta.env.DEV ? <LiveSolve /> : (
+        <p className="caption">
+          To change the site and solve it again, run the app on your computer. The steps are
+          in the <a href="https://github.com/connectashish028/industrial-energy-optimiser#run-it">README</a>.
+        </p>
+      )}
     </div>
   )
 }

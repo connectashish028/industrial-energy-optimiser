@@ -1,6 +1,4 @@
 /* xAI-inspired dark theme — mirrors the Streamlit dashboard (dashboards/styles.py). */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap');
-
 :root {
   --bg: #ffffff;
   --text: #1f2329;
@@ -102,7 +100,7 @@ input[type='number'] {
 }
 .infotip:hover .infotip-icon, .infotip:focus .infotip-icon { color: var(--accent); border-color: var(--accent); }
 .infotip-pop {
-  display: none; position: absolute; left: 0; top: 150%; z-index: 30; width: 320px;
+  display: none; position: absolute; left: 0; top: 150%; z-index: 30; width: min(320px, 80vw);
   padding: 0.8rem 0.9rem; background: var(--bg); color: var(--text70);
   border: 1px solid var(--border-strong); border-radius: 4px;
   box-shadow: 0 6px 20px rgba(20, 23, 28, 0.14); font-size: 0.78rem; line-height: 1.55;
@@ -155,4 +153,17 @@ input[type='number'] {
 .live-empty {
   color: var(--text50); font-size: 0.85rem; margin-top: 1.25rem; padding: 1rem;
   border: 1px dashed var(--border-strong); border-radius: 4px; text-align: center;
+}
+
+footer.caption { border-top: 1px solid var(--border); margin-top: 3rem; padding-top: 1rem; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 1.5rem 1rem 3rem; }
+  .topbar { flex-wrap: wrap; gap: 0.75rem; }
+  .controls, .cards { grid-template-columns: 1fr; }
+  .live-stats, .live-controls { grid-template-columns: repeat(2, 1fr); }
+  .tab { padding: 0.6rem 0.4rem; font-size: 0.72rem; }
+  .chart-wrap { padding: 0.5rem 0; }
+  .infotip { position: static; }
+  .infotip-pop { left: 1rem; top: auto; }
 }

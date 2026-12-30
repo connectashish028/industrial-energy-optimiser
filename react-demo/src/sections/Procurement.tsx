@@ -40,18 +40,18 @@ export default function Procurement() {
 
       <div className="controls">
         <div>
-          <label className="label">Average load (MW)</label>
-          <input type="number" min={1} max={500} value={loadMw}
+          <label className="label" htmlFor="load">Average load (MW)</label>
+          <input id="load" type="number" min={1} max={500} value={loadMw}
             onChange={(e) => setLoadMw(Number(e.target.value))} />
         </div>
         <div>
-          <label className="label">Fixed premium — <span className="slider-val">{premium}%</span></label>
-          <input type="range" min={0} max={20} step={0.5} value={premium}
+          <label className="label" htmlFor="premium">Fixed premium — <span className="slider-val">{premium}%</span></label>
+          <input type="range" min={0} max={20} step={0.5} id="premium" value={premium}
             onChange={(e) => setPremium(Number(e.target.value))} />
         </div>
         <div>
-          <label className="label">Hedge ratio — <span className="slider-val">{hedge}%</span></label>
-          <input type="range" min={0} max={100} step={5} value={hedge}
+          <label className="label" htmlFor="hedge">Hedge ratio — <span className="slider-val">{hedge}%</span></label>
+          <input type="range" min={0} max={100} step={5} id="hedge" value={hedge}
             onChange={(e) => setHedge(Number(e.target.value))} />
         </div>
       </div>
@@ -76,8 +76,8 @@ export default function Procurement() {
 
       <p className="caption">
         Real DE day-ahead prices ({data.start} → {data.end}), avg €{c.avg.toFixed(0)}/MWh. Fixed =
-        avg spot × (1 + premium), representative. The recommendation: the smallest hedge that cuts
-        volatility to ≤25% of all-spot — here ~80%.
+        avg spot × (1 + premium), an example value. The yearly costs scale these three months to a year.
+        Rule of thumb: the smallest hedge that cuts volatility to 25% of all-spot is 75%.
       </p>
     </div>
   )

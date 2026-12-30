@@ -3,25 +3,9 @@ import {
   Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, ReferenceArea,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { C, eur, mono } from '../theme'
+import { C, TIP, eur, mono, segments } from '../theme'
 
 const API = 'http://localhost:8000'
-
-function segments(on: number[]) {
-  const segs: { s: number; e: number }[] = []
-  let start = -1
-  on.forEach((v, i) => {
-    if (v > 0 && start < 0) start = i
-    if (v === 0 && start >= 0) { segs.push({ s: start - 0.5, e: i - 0.5 }); start = -1 }
-  })
-  if (start >= 0) segs.push({ s: start - 0.5, e: on.length - 0.5 })
-  return segs
-}
-
-const TIP = {
-  background: '#ffffff', border: `1px solid ${C.axis}`, borderRadius: 4,
-  fontFamily: mono, fontSize: 12, boxShadow: '0 1px 6px rgba(20,23,28,0.10)',
-}
 
 type Mode = 'perfect' | 'forecast'
 type WinId = 'all' | 'jan' | 'feb'
@@ -170,7 +154,7 @@ export default function LiveSolve() {
                 <YAxis yAxisId="eur" orientation="right" tick={{ fill: C.muted, fontSize: 11, fontFamily: mono }}
                   stroke={C.axis} label={{ value: '€/MWh', angle: 90, position: 'insideRight', fill: C.muted, fontSize: 11 }} />
                 {segs.map((s, i) => (
-                  <ReferenceArea key={i} yAxisId="mw" x1={s.s} x2={s.e} fill={C.green} fillOpacity={0.16} />
+                  <ReferenceArea key={i} yAxisId="mw" x1={s.s - 0.5} x2={s.e + 0.5} fill={C.green} fillOpacity={0.16} />
                 ))}
                 <Area yAxisId="mw" dataKey="gridOpt" name="Grid (optimised)" stroke={C.grey}
                   fill={C.grey} fillOpacity={0.4} isAnimationActive={false} />

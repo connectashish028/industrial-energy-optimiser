@@ -2,16 +2,11 @@ import {
   Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import fc from '../data/forecast.json'
-import { C, eur, mono } from '../theme'
+import { C, TIP, eur, mono } from '../theme'
 
 const data = fc.series.map((d) => ({
   t: d.t, actual: d.actual, p50: d.p50, band: [d.p10, d.p90] as [number, number],
 }))
-
-const TIP = {
-  background: '#ffffff', border: `1px solid ${C.axis}`, borderRadius: 4,
-  fontFamily: mono, fontSize: 12, boxShadow: '0 1px 6px rgba(20,23,28,0.10)',
-}
 
 export default function Forecasting() {
   return (
@@ -42,9 +37,9 @@ export default function Forecasting() {
       <p className="caption">
         Backtest on {fc.days} days of 2026, day-ahead market only, after battery wear. The simple rule
         plans with the prices of a week before. The 2h battery keeps more than the 1h battery: it can wait
-        out a mis-ranked hour. VCR is a <span className="accent">ranking</span> metric (Kendall τ),
-        not an accuracy one. A forecast can have a worse MAE yet a better VCR if it gets the cheap/expensive
-        <i> order</i> right.
+        out a mis-ranked hour. A forecast can have a worse MAE yet a better VCR if it gets the
+        cheap/expensive <i>order</i> right. The stored weather forecast can be newer than 12:00, so the result is
+        slightly too good.
       </p>
 
       <h2>Forecast vs actual — {fc.period.label}</h2>
