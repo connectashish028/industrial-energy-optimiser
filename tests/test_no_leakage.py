@@ -69,7 +69,8 @@ def test_classify_known_columns():
     assert classify_column("actual_cons__grid_load") == "actual"
     assert classify_column("actual_gen__wind_onshore") == "actual"
     assert classify_column("fc_cons__grid_load") == "forecast"
-    assert classify_column("fc_gen__photovoltaics_and_wind") == "forecast"
+    assert classify_column("fc_gen__photovoltaics_and_wind") == "late_forecast"
+    assert classify_column("fc_cons__residual_load") == "late_forecast"
     assert classify_column("price__germany_luxembourg") == "price"
     assert classify_column("price__france") == "price"
     assert classify_column("something_else") == "other"
@@ -80,9 +81,10 @@ def test_features_have_expected_shape(df):
     feats = build_target_day_features(df, issue)
     assert feats.shape[0] == 96
     assert feats.index.tz is not None
-    # No fully-NaN columns anywhere — that would silently mean a feature is broken
+    # Only the forecasts that come out after the auction are missing. Any other fully-NaN
+    # column would silently mean a feature is broken.
     all_nan = feats.columns[feats.isna().all()]
-    assert len(all_nan) == 0, f"Fully-NaN feature columns: {list(all_nan)}"
+    assert set(all_nan) == {"tso_residual_fc", "tso_vre_fc", "tso_residual_share"}
 
 
 @pytest.mark.parametrize("delivery", SAMPLE_DATES)

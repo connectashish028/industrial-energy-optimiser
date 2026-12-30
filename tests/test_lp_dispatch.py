@@ -63,6 +63,16 @@ def test_no_simultaneous_charge_discharge_when_lossy():
     assert not overlap.any()
 
 
+@pytest.mark.parametrize("prices", [
+    np.repeat([80.0, -50.0, 80.0], [40, 24, 32]),
+    np.repeat([0.0, 80.0, 0.0], [40, 4, 52]),
+], ids=["negative", "zero"])
+def test_no_simultaneous_flow_at_negative_or_zero_price(prices):
+    """Charging and discharging at once would burn energy and get paid for it."""
+    res = solve_dispatch(prices, ASSET_1H)
+    assert np.minimum(res.charge_mw, res.discharge_mw).max() < 1e-4
+
+
 def test_flat_prices_zero_revenue():
     prices = np.full(96, 50.0)
     res = solve_dispatch(prices, ASSET_1H)

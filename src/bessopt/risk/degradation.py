@@ -14,9 +14,9 @@ This module just holds the documented defaults and a couple of helpers.
 
 from __future__ import annotations
 
-# LFP defaults. Throughput cost in the widely-cited 2-4 EUR/MWh band; warranty
-# cycles ~600-730 full-equivalent cycles/year.
-DEFAULT_DEG_COST_EUR_PER_MWH = 3.0
+# LFP defaults. The wear cost has its source in configs/assets.yaml. The cycle warranty is
+# an assumption.
+DEFAULT_DEG_COST_EUR_PER_MWH = 6.0
 WARRANTY_CYCLES_PER_YEAR = 700.0
 
 

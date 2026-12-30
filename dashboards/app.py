@@ -190,8 +190,8 @@ with tab_bess:
         soc = c4.slider("Usable SoC band (%)", 0, 100, (10, 90))
         deg = c5.slider(
             "Degradation cost (€/MWh of throughput)", 0.0, 40.0, 10.0, 0.5,
-            help="LFP linear throughput cost is typically 2–4 €/MWh; 10–40 models "
-                 "costlier chemistries or amortised cell capex. Drag it to see cycling "
+            help="About 6 €/MWh covers the replacement of LFP equipment (source in "
+                 "configs/assets.yaml); 10–40 models costlier batteries. Drag it to see cycling "
                  "and revenue respond.",
         )
         c6, c7, c8 = st.columns(3)

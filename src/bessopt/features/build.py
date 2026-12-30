@@ -1,7 +1,7 @@
 """Build the leakage-safe feature matrix for a single delivery day.
 
-The returned frame has 96 rows (one per quarter-hour of the Berlin calendar
-delivery day) and is intended as the `X` for a tabular model, or as the
+The returned frame has one row per quarter-hour of the Berlin calendar
+delivery day (96, or 92 / 100 on clock-change days) and is intended as the `X` for a tabular model, or as the
 "future-known covariates" for a seq2seq decoder.
 """
 
@@ -39,17 +39,18 @@ ROLLING_WINDOWS_DAYS = (1.0, 7.0)
 
 
 def _delivery_target_index(issue_time: pd.Timestamp) -> pd.DatetimeIndex:
-    delivery_local = issue_time.tz_convert("Europe/Berlin").normalize() + pd.Timedelta(days=1)
+    delivery_local = issue_time.tz_convert("Europe/Berlin").normalize() + pd.DateOffset(days=1)
     return target_index_for(delivery_local.date())
 
 
 def build_target_day_features(df: pd.DataFrame, issue_time: pd.Timestamp) -> pd.DataFrame:
-    """Return a DataFrame of features indexed by the 96 target timestamps for the
+    """Return a DataFrame of features indexed by the target timestamps for the
     delivery day, with no future-leaking values.
 
     Sections:
       - Calendar: deterministic from the index.
-      - TSO forecast: directly usable (entire delivery day is known by issue time).
+      - TSO forecast: the load forecast covers the delivery day. The residual-load and
+        wind/solar forecasts come out after the auction, so they are NaN here.
       - Lag features on actual load and residual: D-1 lags use the most recent
         full day available before issue_time.
       - Rolling stats on actual load: 1d / 7d windows ending before issue_time.
@@ -132,7 +133,7 @@ def build_target_day_features(df: pd.DataFrame, issue_time: pd.Timestamp) -> pd.
 
 
 def target_residual(df: pd.DataFrame, issue_time: pd.Timestamp) -> pd.Series:
-    """The training target: `actual_load - TSO_forecast` over the 96 delivery-day QHs.
+    """The training target: `actual_load - TSO_forecast` over the delivery-day QHs.
 
     This requires post-issue actuals and is therefore only usable in training/
     backtesting (where ground truth is known). The forecaster never receives this

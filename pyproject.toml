@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bessopt"
 version = "0.1.0"
-description = "Production-grade German BESS optimiser — SoC-aware dispatch, point-in-time backtest, value-capture loop."
+description = "German BESS optimiser — SoC-aware dispatch, point-in-time backtest, value-capture loop."
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 authors = [{ name = "Ashish" }]

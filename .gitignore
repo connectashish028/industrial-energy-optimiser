@@ -17,10 +17,13 @@ node_modules/
 data/*.parquet
 data/*.parquet.tmp
 !data/.gitkeep
+!data/year_2026.parquet
 
 # Outputs — track only the dashboard artifacts the daily cron commits; ignore scratch.
 outputs/*
 !outputs/results.json
+!outputs/year_2026.json
+!outputs/year_2026_daily.csv
 !outputs/headline_vcr.png
 !outputs/value_stack_by_market.png
 !outputs/cvar_frontier.png

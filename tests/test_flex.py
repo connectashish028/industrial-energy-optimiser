@@ -54,6 +54,13 @@ def test_process_shifts_to_cheap_hours():
     assert on_in_cheap >= 0.8 * res.proc_on.sum()
 
 
+def test_battery_never_charges_and_discharges_at_once():
+    # Curtailed PV makes losses free, and a negative price pays for them.
+    for spot, pv in ((np.full(96, 50.0), np.full(96, 40.0)), (np.full(96, -50.0), PV)):
+        res = optimise_day(spot, pv, SPEC)
+        assert np.minimum(res.charge_mw, res.discharge_mw).max() < 1e-4
+
+
 @pytest.mark.skipif(not Path("data/de_lu_15min.parquet").exists(), reason="parquet not present.")
 def test_optimised_beats_naive_on_real_data():
     from bessopt.data.loader import load_de_lu_15min

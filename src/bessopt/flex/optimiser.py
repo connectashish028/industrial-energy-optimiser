@@ -25,6 +25,7 @@ import pandas as pd
 import xarray as xr
 
 from ..data.loader import target_index_for
+from ..optimiser.lp import forbid_simultaneous_flow
 from .consumer import ConsumerSpec
 from .pv import pv_available
 
@@ -74,6 +75,8 @@ def optimise_day(
         charge = m.add_variables(lower=0.0, upper=batt.power_mw, coords=[t], name="charge")
         discharge = m.add_variables(lower=0.0, upper=batt.power_mw, coords=[t], name="discharge")
         soc = m.add_variables(lower=batt.soc_min_mwh, upper=batt.soc_max_mwh, coords=[t], name="soc")
+        # Every slot: with curtailed PV behind the meter, losses are free at any price.
+        forbid_simultaneous_flow(m, charge, discharge, batt.power_mw, np.ones(H, dtype=bool))
         flow = (batt.eta_c * dt) * charge - (dt / batt.eta_d) * discharge
         interior = A(np.arange(H) >= 1)
         m.add_constraints(soc - soc.shift(t=1) - flow == 0.0, mask=interior, name="soc_dyn")

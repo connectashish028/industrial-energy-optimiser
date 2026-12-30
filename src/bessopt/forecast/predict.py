@@ -1,9 +1,12 @@
 """Probabilistic day-ahead price forecaster (vendored XGBoost quantile model).
 
 Production model from the sibling `loadforecast` project: one XGBoost regressor
-per quantile (P10/P50/P90), targeting the raw EPEX DE-LU clearing price. It
-already captures ~97% of perfect-foresight battery P&L on a 10 MW / 20 MWh
-asset. We reuse it as-is; LightGBM / LEAR are optional later swaps.
+per quantile (P10/P50/P90), targeting the raw EPEX DE-LU clearing price.
+
+Known limit: the model was trained with the residual-load and wind/solar forecasts
+of the delivery day. They come out after the auction, so here they are missing, and
+the model does worse than "same price as the day before". It serves the demos. The
+2026 result uses the monthly refits of `scripts/refit_forecasts.py` instead.
 
 Every prediction routes through `build_target_day_features`, which masks
 future-leaking values via the point-in-time `availability` rules — so the
