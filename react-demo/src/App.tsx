@@ -17,14 +17,14 @@ export default function App() {
       <div className="topbar">
         <div>
           <h1>Industrial energy optimiser</h1>
-          <p className="muted">A prototype exploring the industrial energy problem — forecast → procurement → flexibility</p>
+          <p className="muted">A prototype for the German power market: price forecast, procurement and flexibility</p>
         </div>
-        <span className="badge">React · TS · real EPEX</span>
+        <span className="badge">React · TS · real prices</span>
       </div>
 
-      <div className="tabs">
+      <div className="tabs" role="tablist">
         {TABS.map((t) => (
-          <button key={t.id} className={`tab${tab === t.id ? ' active' : ''}`}
+          <button key={t.id} role="tab" aria-selected={tab === t.id} className={`tab${tab === t.id ? ' active' : ''}`}
             onClick={() => setTab(t.id)}>
             {t.label}
           </button>
@@ -32,6 +32,11 @@ export default function App() {
       </div>
 
       {TABS.find((t) => t.id === tab)!.el}
+
+      <footer className="caption">
+        Data: SMARD / Bundesnetzagentur, Energy-Charts / Fraunhofer ISE, ENTSO-E and Open-Meteo (CC-BY 4.0),
+        processed. Code and method: <a href="https://github.com/connectashish028/industrial-energy-optimiser">GitHub</a>.
+      </footer>
     </div>
   )
 }
